@@ -1,0 +1,9 @@
+id: no-as-assertion
+valid:
+  - 'const x = { kind: "ok" } as const;'
+  - 'const x: string = "ok";'
+  - 'import { source as alias } from "pkg";'
+invalid:
+  - 'const x = value as string;'
+  - 'const x = value as unknown as string;'
+  - 'const x = (value as string) as const;'

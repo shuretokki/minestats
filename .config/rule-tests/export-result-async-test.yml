@@ -1,0 +1,14 @@
+id: export-result-async
+valid:
+  - 'export function load(): ResultAsync<string, Error> { return result; }'
+  - 'async function hidden(): Promise<string> { return "ok"; }'
+  - 'export const load = (): ResultAsync<string, Error> => result;'
+  - 'export function outer() { const run = () => { return Promise.resolve(1); }; return run; }'
+invalid:
+  - 'export async function load() { return "ok"; }'
+  - 'export function load(): Promise<string> { return other(); }'
+  - 'export default async function () { return "ok"; }'
+  - 'export const load = async () => "ok";'
+  - 'export const load = (): Promise<string> => other();'
+  - 'export function load() { return Promise.resolve(1); }'
+  - 'export const load = () => new Promise(resolve => resolve(1));'

@@ -1,0 +1,12 @@
+id: no-suppression-directive
+valid:
+  - 'const label = "@ts-ignore";'
+  - '// Ignore pending work.'
+invalid:
+  - '// @ts-ignore'
+  - '// @ts-expect-error because it should fail'
+  - '// @ts-nocheck'
+  - '/* oxlint-disable no-console */'
+  - '// oxlint-disable-next-line no-console'
+  - '/* eslint-disable no-console */'
+  - '// eslint-disable-line no-console'

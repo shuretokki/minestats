@@ -1,0 +1,20 @@
+id: boundary-only-api
+language: Tsx
+severity: error
+message: Access this API only inside src/boundary/.
+ignores:
+  - src/boundary/**
+rule:
+  any:
+    - pattern: JSON.parse
+    - pattern: 'JSON["parse"]'
+    - pattern: fetch
+    - pattern: localStorage
+    - pattern: sessionStorage
+    - all:
+        - kind: member_expression
+        - regex: '^(?:window|globalThis|self)\s*(?:\?\.)?\.?(?:fetch|localStorage|sessionStorage|JSON\.parse)$'
+    - all:
+        - kind: subscript_expression
+        - regex: >-
+            ^(?:window|globalThis|self)\s*(?:\?\.)?\s*\[\s*["'](?:fetch|localStorage|sessionStorage)["']\s*\]$

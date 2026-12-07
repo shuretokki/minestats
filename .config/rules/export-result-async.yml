@@ -1,0 +1,49 @@
+id: export-result-async
+language: Tsx
+severity: error
+message: Export this function with a neverthrow ResultAsync return value.
+rule:
+  all:
+    - any:
+        - kind: function_declaration
+        - kind: generator_function_declaration
+        - kind: function_expression
+        - kind: arrow_function
+    - any:
+        - inside:
+            kind: export_statement
+        - inside:
+            kind: variable_declarator
+            inside:
+              kind: lexical_declaration
+              inside:
+                kind: export_statement
+    - any:
+        - regex: '^async(?:\s|\()'
+        - has:
+            field: return_type
+            regex: ':\s*(?:globalThis\.)?Promise\s*<'
+        - has:
+            field: body
+            any:
+              - matches: promise-expression
+              - has:
+                  kind: return_statement
+                  stopBy:
+                    any:
+                      - kind: function_declaration
+                      - kind: function_expression
+                      - kind: arrow_function
+                      - kind: method_definition
+                  has:
+                    matches: promise-expression
+utils:
+  promise-expression:
+    any:
+      - pattern: new Promise($$$ARGS)
+      - pattern: Promise.resolve($$$ARGS)
+      - pattern: Promise.reject($$$ARGS)
+      - pattern: Promise.all($$$ARGS)
+      - pattern: Promise.allSettled($$$ARGS)
+      - pattern: Promise.race($$$ARGS)
+      - pattern: Promise.any($$$ARGS)

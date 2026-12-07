@@ -1,0 +1,18 @@
+_commit: v0.1.2-2-g6eda65a
+_src_path: gh:shuretokki/scaffolder
+agent_setup: false
+conduct_contact: tri.r6.u@gmail.com
+copyright_holder: Tri R. Utomo
+description: Blocky, game-styled SVG cards for GitHub profile READMEs.
+docker_development: false
+github_repo: shuretokki/minestats
+languages:
+- typescript
+management_tools: true
+platforms:
+- linux
+- windows
+project_name: minestats
+release: true
+renovate: true
+

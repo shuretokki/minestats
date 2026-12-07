@@ -1,0 +1,8 @@
+id: no-as-assertion
+language: Tsx
+severity: error
+message: Use a type annotation, narrowing, or an as const assertion.
+rule:
+  kind: as_expression
+  not:
+    regex: '\bconst$'

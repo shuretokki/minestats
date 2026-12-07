@@ -1,0 +1,2 @@
+[files]
+extend-exclude = ["flake.lock", ".beads/", "bun.lock", "node_modules/", "dist/", "coverage/", "reports/", ".stryker-tmp/", "playwright-report/", "test-results/"]

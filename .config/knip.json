@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6.52.0/schema.json",
+  "entry": [
+    "{src/index,test/**/*.{test,spec}}.{ts,tsx,mts,cts}",
+    ".config/oxlint.config.ts",
+    ".config/oxlint-plugin.mjs"
+  ],
+  "project": ["{src,test}/**/*.{ts,tsx,mts,cts}", ".config/oxlint*"],
+  "commitlint": { "config": [".config/commitlint.config.ts"] },
+  "playwright": { "config": [".config/playwright.config.ts"] },
+  "ignoreDependencies": [
+    "@ast-grep/cli",
+    "@commitlint/cli",
+    "@stryker-mutator/core",
+    "dependency-cruiser",
+    "oxfmt"
+  ]
+}

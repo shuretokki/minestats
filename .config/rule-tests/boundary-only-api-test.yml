@@ -1,0 +1,17 @@
+id: boundary-only-api
+valid:
+  - 'const text = JSON.stringify({});'
+  - 'const key = "localStorage";'
+  - 'const value = client.fetch();'
+  - 'const value = config.sessionStorage;'
+invalid:
+  - 'const parsed = JSON.parse(text);'
+  - 'const parsed = JSON["parse"](text);'
+  - 'const load = fetch;'
+  - 'const pending = fetch(url);'
+  - 'const value = localStorage.getItem(key);'
+  - 'const value = sessionStorage.getItem(key);'
+  - 'const pending = window.fetch(url);'
+  - 'const value = globalThis.localStorage.getItem(key);'
+  - 'const value = self["sessionStorage"].getItem(key);'
+  - 'const parsed = globalThis.JSON.parse(text);'
