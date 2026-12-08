@@ -63,7 +63,7 @@ pinact:
 # Check links, offline by default.
 [group("checks")]
 links mode="--offline" *args:
-    {{ require("lychee") }} {{ mode }} --no-progress {{ args }} .
+    {{ require("lychee") }} {{ mode }} --no-progress --config .config/lychee.toml {{ args }} .
 
 # Check licence headers.
 [group("checks")]

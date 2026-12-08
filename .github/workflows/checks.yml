@@ -58,6 +58,7 @@ jobs:
         with:
           args: >-
             --no-progress
+            --config .config/lychee.toml
             --accept '200..=299,429' '**/*.md'
 
   lint:
@@ -100,6 +101,21 @@ jobs:
       - name: Scan history for secrets
         run: nix shell nixpkgs#gitleaks --command gitleaks git --config .config/gitleaks.toml --redact --verbose .
 
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Install Bun dependencies
+        run: nix develop --command bun install --frozen-lockfile
+      - name: Run the shared checks
+        run: nix develop --command just check
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -118,11 +134,13 @@ jobs:
         run: mise ls
       - name: Print the tool versions
         run: just doctor
-      - name: Run the shared checks
-        run: just check
-      - name: Install the commit hook
-        run: just hooks
       - name: Bootstrap the issue database
         run: just pm bootstrap
       - name: List ready issues
         run: just pm ready
+      - name: Install Bun dependencies
+        run: bun install --frozen-lockfile
+      - name: Run the shared checks
+        run: just check
+      - name: Install the commit hook
+        run: just hooks
