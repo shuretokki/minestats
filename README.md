@@ -1,4 +1,4 @@
-# minestats
+# ![minestats](docs/assets/wordmark.svg)
 
 Blocky, game-styled SVG cards for GitHub profile READMEs.
 
