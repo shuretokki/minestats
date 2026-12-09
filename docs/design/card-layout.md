@@ -59,7 +59,7 @@ The profile tile uses generated paths, and the renderer omits the avatar, profil
 | --- | ---: | ---: |
 | Profile | 17 | 25 KiB |
 | Languages | 27 | 48 KiB |
-| Repo stats | 16 | 32 KiB |
+| Repo stats | 17 | 32 KiB |
 
 Each card uses up to 10 elements for the root, frame, divider, title, heading path, and header texture group with up to four paths.
 A text line uses one path, and a named texture uses up to four paths, one per used color.

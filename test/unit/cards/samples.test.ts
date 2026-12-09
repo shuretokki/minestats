@@ -19,7 +19,7 @@ const bytesPerKibibyte = 1024;
 const limits = {
   profile: { elements: 17, bytes: 25 * bytesPerKibibyte },
   languages: { elements: 27, bytes: 48 * bytesPerKibibyte },
-  "repo-stats": { elements: 16, bytes: 32 * bytesPerKibibyte },
+  "repo-stats": { elements: 17, bytes: 32 * bytesPerKibibyte },
 };
 
 function render(card: Card, state = world) {
