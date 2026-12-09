@@ -101,7 +101,9 @@ const graphqlError = z.object({
 });
 
 const envelope = z.object({
-  data: z.object({ user: z.unknown(), calendarUser: z.unknown() }).nullish(),
+  data: z
+    .object({ user: z.unknown(), calendarUser: z.unknown().optional() })
+    .nullish(),
   errors: z.array(graphqlError).optional(),
 });
 
