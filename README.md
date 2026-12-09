@@ -1,7 +1,5 @@
 # minestats
 
-Blocky, game-styled SVG cards for GitHub profile READMEs.
-
 ## Table of Contents
 
 - [Install](#install)
