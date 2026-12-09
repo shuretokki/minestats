@@ -86,6 +86,26 @@ skills selector="--harness" harness="claude":
 sync:
     bd export -o .beads/issues.jsonl
 
+# Pull GitHub issues into Beads, keeping local state, and export the JSONL file.
+[group("pm")]
+[script("uv", "run", "--no-project", "--script")]
+triage:
+    import json
+    import os
+    import subprocess
+
+    def read_text(*command):
+        return subprocess.check_output(command, encoding="utf-8").strip()
+
+    repo = json.loads(read_text("bd", "config", "get", "github.repository", "--json"))["value"]
+    if not repo:
+        repo = read_text("gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")
+        subprocess.run(["bd", "config", "set", "github.repository", repo], check=True)
+    if not os.environ.get("GITHUB_TOKEN"):
+        os.environ["GITHUB_TOKEN"] = read_text("gh", "auth", "token")
+    subprocess.run(["bd", "github", "sync", "--pull-only", "--prefer-local"], check=True)
+    subprocess.run(["bd", "export", "-o", ".beads/issues.jsonl"], check=True)
+
 # Validate the specification tree.
 [group("pm")]
 validate:
