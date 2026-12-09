@@ -14,8 +14,8 @@ status: Approved
 
 ## Problem Statement
 
-Contributors need a repeatable way to preview cards locally. A scheduled
-workflow needs the same render command for live GitHub data.
+How might we give contributors a repeatable way to preview cards locally, and
+give a scheduled workflow the same render command for live GitHub data?
 
 ## Context
 
