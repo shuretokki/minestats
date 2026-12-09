@@ -1,9 +1,7 @@
 import { createModule } from "../core/module";
-import type { createGithubSources } from "../sources/github";
+import type { GithubSources } from "./github-sources";
 
-type CalendarSource = ReturnType<typeof createGithubSources>["calendar"];
-
-export function createTotalsModule(source: CalendarSource) {
+export function createTotalsModule(source: GithubSources["calendar"]) {
   return createModule("totals", source, ({ totalContributions, weeks }) => {
     const days = weeks.flatMap(({ contributionDays }) => contributionDays);
     let activeDays = 0;

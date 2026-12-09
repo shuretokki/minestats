@@ -1,11 +1,9 @@
 import { createModule } from "../core/module";
-import type { createGithubSources } from "../sources/github";
-
-type CalendarSource = ReturnType<typeof createGithubSources>["calendar"];
+import type { GithubSources } from "./github-sources";
 
 const maxLevel = 4;
 
-export function createCalendarModule(source: CalendarSource) {
+export function createCalendarModule(source: GithubSources["calendar"]) {
   return createModule("calendar", source, ({ weeks }) =>
     weeks.map(({ contributionDays }) =>
       contributionDays.map(({ date, contributionCount }) => ({
