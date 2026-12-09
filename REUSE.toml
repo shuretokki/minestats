@@ -64,6 +64,7 @@ path = [
   "knope.toml",
   ".copier-answers.yml",
   "docs/.gitignore",
+  "docs/design/**",
   "docs/specscore.yaml",
   "docs/spec/**",
   "docs/github-source.md",
