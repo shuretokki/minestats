@@ -3,17 +3,17 @@ import type { Result } from "neverthrow";
 import type { z } from "zod";
 import type { SourceUnavailableReason } from "../../core/source";
 
-type GithubFetch = (url: string, init: RequestInit) => Promise<Response>;
+type GithubTransport = (url: string, init: RequestInit) => Promise<Response>;
 
 export interface GithubOptions {
   readonly login: string;
   readonly token?: string;
   readonly workflowToken?: string;
-  readonly fetch: GithubFetch;
+  readonly transport: GithubTransport;
 }
 
 export function request(
-  { fetch, token, workflowToken }: GithubOptions,
+  { transport, token, workflowToken }: GithubOptions,
   url: string,
   init: RequestInit,
 ): ResultAsync<Response, SourceUnavailableReason> {
@@ -24,7 +24,7 @@ export function request(
       if (credential !== undefined) {
         headers.set("Authorization", `Bearer ${credential}`);
       }
-      return fetch(url, { ...init, headers, redirect: "error" });
+      return transport(url, { ...init, headers, redirect: "error" });
     },
     (): SourceUnavailableReason => "network",
   )();

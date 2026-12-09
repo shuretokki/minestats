@@ -27,7 +27,11 @@ function replay(graphql: Response, activity = Response.json(restActivity)) {
 
 test("loads all sources with one request per endpoint", async () => {
   const fetch = replay(Response.json(graphqlSuccess));
-  const sources = createGithubSources({ login, token: "fixture-pat", fetch });
+  const sources = createGithubSources({
+    login,
+    token: "fixture-pat",
+    transport: fetch,
+  });
   expect(fetch).not.toHaveBeenCalled();
 
   const [profile, repositories, calendar, activity] = await Promise.all([
@@ -66,7 +70,7 @@ test("loads public data with only the workflow token", async () => {
   const sources = createGithubSources({
     login,
     workflowToken: "fixture-workflow",
-    fetch,
+    transport: fetch,
   });
 
   expect(await sources.calendar.load()).toEqual(err("missing-token"));
@@ -88,7 +92,11 @@ test("loads public data with only the workflow token", async () => {
 
 test("keeps public GraphQL data when the calendar field fails", async () => {
   const fetch = replay(Response.json(calendarForbidden));
-  const sources = createGithubSources({ login, token: "fixture-pat", fetch });
+  const sources = createGithubSources({
+    login,
+    token: "fixture-pat",
+    transport: fetch,
+  });
 
   const { repositories, ...profile } = calendarForbidden.data.user;
   expect(await sources.calendar.load()).toEqual(err("network"));
@@ -101,7 +109,7 @@ test.each([200, 403, 429])(
   "maps GraphQL RATE_LIMITED on HTTP %i",
   async (status) => {
     const fetch = replay(Response.json(graphqlRateLimit, { status }));
-    const sources = createGithubSources({ login, fetch });
+    const sources = createGithubSources({ login, transport: fetch });
 
     expect(await sources.profile.load()).toEqual(err("rate-limit"));
     expect(await sources.repositories.load()).toEqual(err("rate-limit"));
@@ -114,11 +122,11 @@ test.each([401, 403])(
   "maps HTTP %i to missing-token only without credentials",
   async (status) => {
     const fetch = replay(new Response(null, { status }));
-    const anonymous = createGithubSources({ login, fetch });
+    const anonymous = createGithubSources({ login, transport: fetch });
     const authenticated = createGithubSources({
       login,
       token: "fixture-pat",
-      fetch,
+      transport: fetch,
     });
 
     expect(await anonymous.profile.load()).toEqual(err("missing-token"));
@@ -138,7 +146,7 @@ test.each([
     Response.json(withoutCalendar),
     new Response(null, { status, headers }),
   );
-  const sources = createGithubSources({ login, fetch });
+  const sources = createGithubSources({ login, transport: fetch });
 
   expect(await sources.activity.load()).toEqual(err("rate-limit"));
   expect(fetch).toHaveBeenCalledTimes(1);
@@ -148,7 +156,7 @@ test("maps a rejected fetch to network", async () => {
   const fetch = mock(() =>
     Promise.reject(new Error("Fixture connection failed")),
   );
-  const sources = createGithubSources({ login, fetch });
+  const sources = createGithubSources({ login, transport: fetch });
 
   expect(await sources.repositories.load()).toEqual(err("network"));
   expect(await sources.profile.load()).toEqual(err("network"));
@@ -161,14 +169,14 @@ test("maps a REST service failure to network", async () => {
     Response.json(withoutCalendar),
     Response.json(restUnavailable, { status: 503 }),
   );
-  const sources = createGithubSources({ login, fetch });
+  const sources = createGithubSources({ login, transport: fetch });
 
   expect(await sources.activity.load()).toEqual(err("network"));
 });
 
 test("rejects malformed JSON and mismatched response fields", async () => {
   const fetch = replay(new Response("{"), Response.json(restMalformed));
-  const sources = createGithubSources({ login, fetch });
+  const sources = createGithubSources({ login, transport: fetch });
 
   expect(await sources.profile.load()).toEqual(err("network"));
   expect(await sources.activity.load()).toEqual(err("network"));
