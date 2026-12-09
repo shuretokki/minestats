@@ -1,11 +1,9 @@
 import { createModule } from "../core/module";
-import type { createGithubSources } from "../sources/github";
-
-type CalendarSource = ReturnType<typeof createGithubSources>["calendar"];
+import type { GithubSources } from "./github-sources";
 
 const millisecondsPerDay = 86_400_000;
 
-function countStreaks(activeDates: Array<string>, today: string) {
+function countStreaks(activeDates: Iterable<string>, today: string) {
   const todayTime = Date.parse(today);
   const yesterdayTime = todayTime - millisecondsPerDay;
   const dates = [...new Set(activeDates)].sort();
@@ -31,7 +29,10 @@ function countStreaks(activeDates: Array<string>, today: string) {
   return { current, longest };
 }
 
-export function createStreakModule(source: CalendarSource, today: string) {
+export function createStreakModule(
+  source: GithubSources["calendar"],
+  today: string,
+) {
   return createModule("streak", source, ({ weeks }) => {
     const days = weeks.flatMap(({ contributionDays }) => contributionDays);
     const activeDates = days
