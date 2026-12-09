@@ -90,6 +90,7 @@ Run one unit test file with `bun test ./test/unit/parse-label.test.ts`.
 ### Management
 
 On a fresh clone, run `just pm bootstrap` to rebuild the Beads issue database from `.beads/issues.jsonl`.
+GitHub issues are the source of truth. Run `just pm triage` after issues change to pull them into Beads and refresh the JSONL file.
 Use `just pm ready` to list ready issues and `just pm changes` to list SpecScore Ideas.
 Run `just pm close <id>` to close and verify an issue. Pass multiple IDs to close them together.
 
