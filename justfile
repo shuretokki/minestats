@@ -22,6 +22,16 @@ in_ci := env("CI", "false")
 alias c := check
 alias l := lint
 
+# Render configured cards to SVG files.
+[group("render")]
+[positional-arguments]
+[script("uv", "run", "--no-project", "--script")]
+render *args:
+    import subprocess
+    import sys
+
+    raise SystemExit(subprocess.call(["bun", "run", "src/index.ts", *sys.argv[1:]]))
+
 # Run every check in parallel.
 [group("checks")]
 [parallel]
