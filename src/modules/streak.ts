@@ -3,7 +3,7 @@ import type { GithubSources } from "./github-sources";
 
 const millisecondsPerDay = 86_400_000;
 
-function countStreaks(activeDates: Iterable<string>, today: string) {
+export function countStreaks(activeDates: Iterable<string>, today: string) {
   const todayTime = Date.parse(today);
   const yesterdayTime = todayTime - millisecondsPerDay;
   const dates = [...new Set(activeDates)].sort();

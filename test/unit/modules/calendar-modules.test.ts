@@ -1,6 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { okAsync } from "neverthrow";
 import { createCalendarModule } from "../../../src/modules/calendar";
+import { createMilestonesModule } from "../../../src/modules/milestones";
 import { createStreakModule } from "../../../src/modules/streak";
 import { createTotalsModule } from "../../../src/modules/totals";
 import { createGithubSources } from "../../../src/sources/github";
@@ -9,7 +10,7 @@ import graphqlSuccess from "../../fixtures/github/graphql-success.json";
 const login = "octocat-test";
 const fixtureDate = "2026-01-04";
 
-test("renders all three modules from the GitHub GraphQL fixture", async () => {
+test("renders calendar modules from the GitHub GraphQL fixture", async () => {
   const transport = mock(() => Promise.resolve(Response.json(graphqlSuccess)));
   const { calendar } = createGithubSources({
     login,
@@ -33,6 +34,26 @@ test("renders all three modules from the GitHub GraphQL fixture", async () => {
       busiestDay: { date: fixtureDate, count: 2 },
     },
   });
+  expect(await createMilestonesModule(calendar, fixtureDate).render()).toEqual({
+    kind: "content",
+    content: {
+      currentStreak: {
+        value: 1,
+        reached: null,
+        next: { value: 7, label: "7 days" },
+      },
+      longestStreak: {
+        value: 1,
+        reached: null,
+        next: { value: 7, label: "7 days" },
+      },
+      totalContributions: {
+        value: 2,
+        reached: null,
+        next: { value: 100, label: "100 contributions" },
+      },
+    },
+  });
   expect(transport).toHaveBeenCalledTimes(1);
 });
 
@@ -43,6 +64,7 @@ test("renders a missing-token placeholder for each module", async () => {
     createCalendarModule(calendar),
     createStreakModule(calendar, fixtureDate),
     createTotalsModule(calendar),
+    createMilestonesModule(calendar, fixtureDate),
   ];
 
   for (const module of modules) {
