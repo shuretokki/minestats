@@ -1,0 +1,114 @@
+rules:
+  - id: dynamic-code-execution
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Avoid evaluating strings as executable code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: $GLOBAL.eval(...)
+      - pattern: $GLOBAL["eval"](...)
+      - pattern: new Function(...)
+      - pattern: Function(...)
+      - pattern: new $GLOBAL.Function(...)
+      - pattern: $GLOBAL.Function(...)
+
+  - id: unsafe-html-insertion
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Build DOM nodes and set textContent instead of injecting HTML.
+    pattern-either:
+      - pattern: $ELEMENT.innerHTML = $HTML
+      - pattern: $ELEMENT.outerHTML = $HTML
+      - pattern: $ELEMENT.innerHTML += $HTML
+      - pattern: $ELEMENT.outerHTML += $HTML
+      - pattern: $ELEMENT["innerHTML"] = $HTML
+      - pattern: $ELEMENT["outerHTML"] = $HTML
+      - pattern: $ELEMENT.insertAdjacentHTML(...)
+      - pattern: $ELEMENT["insertAdjacentHTML"](...)
+      - pattern: document.write(...)
+      - pattern: document.writeln(...)
+      - pattern: $GLOBAL.document.write(...)
+      - pattern: document["write"](...)
+
+  - id: javascript-url
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Avoid URLs that execute JavaScript.
+    pattern-regex: >-
+      (?ix)(?:["'`][\x00-\x20]*|\bhref\s*=\s*)
+      j[\t\r\n]*a[\t\r\n]*v[\t\r\n]*a[\t\r\n]*s[\t\r\n]*c[\t\r\n]*r[\t\r\n]*i[\t\r\n]*p[\t\r\n]*t\s*:
+
+  - id: message-listener-origin-check
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Check the message origin against a trusted origin before handling its data.
+    patterns:
+      - pattern-either:
+          - pattern: $TARGET.addEventListener("message", $HANDLER, ...)
+          - pattern: addEventListener("message", $HANDLER, ...)
+          - pattern: $TARGET.onmessage = $HANDLER
+          - pattern: onmessage = $HANDLER
+      - metavariable-pattern:
+          metavariable: $HANDLER
+          patterns:
+            - pattern-either:
+                - pattern: (...) => $BODY
+                - pattern: '(...) => { ... }'
+                - pattern: 'function (...) { ... }'
+            - pattern-not: |
+                ($EVENT) => {
+                  if ($EVENT.origin !== $TRUSTED) return;
+                  ...
+                }
+            - pattern-not: |
+                function ($EVENT) {
+                  if ($EVENT.origin !== $TRUSTED) return;
+                  ...
+                }
+            - pattern-not: |
+                ($EVENT) => {
+                  if ($EVENT.origin !== $TRUSTED) { return; }
+                  ...
+                }
+            - pattern-not: |
+                function ($EVENT) {
+                  if ($EVENT.origin !== $TRUSTED) { return; }
+                  ...
+                }
+            - pattern-not: |
+                ($EVENT) => {
+                  if ($EVENT.origin === $TRUSTED) { ... }
+                }
+            - pattern-not: |
+                function ($EVENT) {
+                  if ($EVENT.origin === $TRUSTED) { ... }
+                }
+
+  - id: predictable-id-or-token
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Use crypto.randomUUID or crypto.getRandomValues for IDs and tokens.
+    mode: taint
+    pattern-sources:
+      - pattern: Math.random()
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $NAME = $VALUE
+              - pattern: const $NAME = $VALUE
+              - pattern: let $NAME = $VALUE
+              - pattern: var $NAME = $VALUE
+              - pattern: $OBJECT.$NAME = $VALUE
+              - pattern: '{ ..., $NAME: $VALUE, ... }'
+              - pattern: |
+                  function $NAME(...) {
+                    ...
+                    return $VALUE;
+                    ...
+                  }
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: >-
+                (?x)^(?:(?i:ids?)$|.*(?:[a-z0-9](?:Id|ID)s?(?:$|[A-Z_])
+                |_(?i:ids?)(?:$|_)|(?i:token|nonce|uuid|secret)))
+          - focus-metavariable: $VALUE

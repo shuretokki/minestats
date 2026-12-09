@@ -1,15 +1,28 @@
 # minestats
 
-To install dependencies:
+Blocky, game-styled SVG cards for GitHub profile READMEs.
 
-```bash
-bun install
+## Table of Contents
+
+- [Install](#install)
+- [Usage](#usage)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Install
+
+```sh
 ```
 
-To run:
+## Usage
 
-```bash
-bun run index.ts
+```sh
 ```
 
-This project was created using `bun init` in bun v1.3.13. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## Contributing
+
+Open an issue to ask a question. PRs accepted.
+
+## License
+
+Apache-2.0 © Tri R. Utomo

@@ -1,0 +1,4 @@
+remap = [
+  '^https://specscore\.md/features-index-specification$ https://github.com/specscore/specscore/blob/main/spec/features/features-index/README.md',
+  '^https://specscore\.md/ideas-index-specification$ https://github.com/specscore/specscore/blob/main/spec/features/ideas-index/README.md',
+]

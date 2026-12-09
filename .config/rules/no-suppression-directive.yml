@@ -1,0 +1,7 @@
+id: no-suppression-directive
+language: Tsx
+severity: error
+message: Remove the compiler or lint suppression directive.
+rule:
+  kind: comment
+  regex: '(?:@ts-(?:ignore|expect-error|nocheck)|\b(?:oxlint|eslint)-disable(?:-next-line|-line)?)\b'
