@@ -1,0 +1,46 @@
+{
+  "data": {
+    "user": {
+      "login": "octocat-test",
+      "name": null,
+      "avatarUrl": "https://example.com/octocat-test.png",
+      "url": "https://github.com/octocat-test",
+      "repositories": {
+        "totalCount": 1,
+        "nodes": [
+          {
+            "name": "sample",
+            "url": "https://github.com/octocat-test/sample",
+            "stargazerCount": 3,
+            "languages": {
+              "edges": [
+                {
+                  "size": 180,
+                  "node": { "name": "TypeScript", "color": "#3178c6" }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "calendarUser": {
+      "contributionsCollection": {
+        "contributionCalendar": {
+          "totalContributions": 2,
+          "weeks": [
+            {
+              "contributionDays": [
+                {
+                  "date": "2026-01-04",
+                  "contributionCount": 2,
+                  "color": "#40c463"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

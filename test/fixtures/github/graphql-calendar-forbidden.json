@@ -1,0 +1,19 @@
+{
+  "data": {
+    "user": {
+      "login": "octocat-test",
+      "name": null,
+      "avatarUrl": "https://example.com/octocat-test.png",
+      "url": "https://github.com/octocat-test",
+      "repositories": { "totalCount": 0, "nodes": [] }
+    },
+    "calendarUser": null
+  },
+  "errors": [
+    {
+      "type": "FORBIDDEN",
+      "path": ["calendarUser", "contributionsCollection"],
+      "message": "Resource not accessible"
+    }
+  ]
+}
