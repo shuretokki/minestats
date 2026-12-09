@@ -1,90 +1,101 @@
 # Contributing to minestats
 
-This guide is for people who want to change minestats.
-Changes arrive as [pull requests](https://docs.github.com/pull-requests) on GitHub.
-You need a GitHub account and basic knowledge of Git.
-
 By taking part, you agree to follow the [code of conduct](./CODE_OF_CONDUCT.md).
-Report a security problem as described in the [security policy](./SECURITY.md), not in a public issue.
+Report security problems privately through the [security policy](./SECURITY.md).
 
 ## Reporting a problem or an idea
 
 1. Search the existing issues first.
-2. Open a new issue and pick the form that fits: bug report, feature request or documentation request.
-3. Fill in each field. Maintainers can act faster on a report that has steps to reproduce.
+2. Pick the form for a bug report, feature request, or documentation request.
+3. Fill in each field and include steps to reproduce a bug.
 
 ## Proposing a change
 
-1. [Fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo) the repository and clone your fork.
-2. Create a branch from the default branch. Name it after the change, for example `fix/broken-link`.
-3. Make one logical change per commit.
-4. Run the project checks before you push. The pull request template lists them.
-5. Open a pull request, fill in the template, and link the issue it closes.
+Use the assigned checkout and branch.
+For a new branch, start from `main` and use `type/short-topic`, for example `fix/broken-link`.
+If you are contributing externally, fork the repository, clone your fork, and branch from upstream `main`. See [GitHub's forking guide](https://docs.github.com/en/get-started/quickstart/fork-a-repo).
+
+1. Make one logical change per commit.
+2. Before pushing, run `just check` and any additional checks that apply to the change. See [Commands](#commands).
+3. Push the branch if you are assigned to do so. When opening the pull request, fill in the template and link the issue, for example `Closes #123`.
 
 ## Commit messages and pull request titles
 
-Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`.
-Write the summary in the imperative, in lower case, in 72 characters or fewer.
+Use `type(scope): summary` with an optional scope. Follow [Conventional Commits](https://www.conventionalcommits.org/).
+Use an imperative summary in lower case and keep the whole line to 72 characters or fewer.
 Mark a breaking change with `!`, for example `feat!: drop the old option`.
 
 ## Review
 
 Maintainers review in the pull request thread.
-Push follow-up commits to the same branch. Do not open a second pull request for the same change.
-A pull request merges as one squashed commit once the required checks pass.
+Push follow-up commits to the same branch.
+A maintainer decides whether to squash merge once the required checks pass.
 
 ## Working on the project
 
 ### Tools
 
-With Nix, run commands inside `nix develop`. If you use nix-direnv, run `direnv allow` once to enter the shell automatically.
-Without Nix, install the tools listed in `nix/packages.nix` for the project.
-Native Windows requires PowerShell 7 to run Just recipes.
-Install the pinned tools with `mise install` and run recipes through `mise exec -- just`.
-Git hooks load the pinned tools through mise when it is on `PATH`. Otherwise, they use `prek` directly, including from a Nix shell.
+#### Mise
 
-### After rendering a new project
+Have Git and mise available, then run these commands from the repository root.
+Windows CI uses mise, which pins PowerShell 7 for command recipes on native Windows.
 
-Run `git init` in the new project before initializing the integrations.
-On native Windows, use `mise exec -- just` for the Just commands below.
+```sh
+mise install
+mise exec -- bun install --frozen-lockfile
+mise exec -- just --list
+mise exec -- just check
+```
 
-Run `just pm init` to set up Beads and initialize SpecScore under `docs/`.
+Run the Bun install in each fresh worktree. When using mise, prefix the `just`, `bun`, and `bunx` commands below with `mise exec --`.
+
+#### Nix
+
+On x86-64 or ARM64 Linux, enter the development shell with `nix develop`.
+Run `bun install --frozen-lockfile` and `just check` inside the shell. With nix-direnv, run `direnv allow` to load the shell automatically.
+
+Both routes provide Just, Bun, Node.js, and the check tools. Bun installs the project dependencies.
+Copier is optional for template updates, Knope for release notes, and `gh` for GitHub issue workflows such as verifying linked issues in `just pm close`.
 
 ### Commands
 
-- `just --list` shows every recipe.
-- `just check` runs the project checks in parallel.
-- `just lint` runs the text and YAML linters.
-- `just hooks` installs the pre-commit hook. It runs REUSE, typos, actionlint, yamllint, rumdl and Gitleaks against staged changes.
-- `just pm ready` lists issues that are ready to start.
-- `just pm close <id>` closes an issue and verifies its state.
-- `just pm changes` lists SpecScore ideas.
-- `just pm skills --harness claude` syncs skills for the installed SpecScore version into this checkout's `.claude/skills/`.
-- `knope document-change` adds a change file in `.changeset/` for the next release notes.
-- `copier update` pulls template changes into this project.
+- `just --list` lists root recipes and shows `pm` as a module. Run `just --list pm` to see its recipes.
+- `just check` runs the shared checks in parallel, including unit tests and the format check.
+- Run `just typecheck` or `just ast-grep` on its own for faster feedback. `just format` writes files by default. Use `just format --check` to check without writing.
+- Use `just doctor` to print platform, checkout root, and tool versions. Use `just drift` to compare installed versions with the pins.
+- Run `just hooks` to install the prek hooks for staged checks, Conventional Commits, and the pre-push check.
+
+Run these additional checks when they apply.
+
+- `just coverage` enforces line and function coverage. Run it when you change TypeScript behavior or unit tests.
+- `just mutate` measures which source mutations the unit tests catch. Run it when you change logic or strengthen its tests.
+- `just e2e` runs the Playwright smoke tests. Run it when you change browser-visible behavior or browser test setup. Install Chromium first with `bunx --no-install playwright install chromium`.
+- `just pm validate` checks the SpecScore tree before a pull request that changes specs.
 
 ### Where to edit
 
 | Task | Edit |
 | --- | --- |
+| Change application or library behavior | `src/` |
+| Change unit tests | `test/unit/` |
+| Change browser smoke tests | `test/e2e/` |
+| Change test data, such as GitHub responses | `test/fixtures/` |
+| Change a Bun dependency | Pin an exact version in `package.json`, regenerate `bun.lock`, and review both files. |
 | Add a recipe | `justfile`, or `.config/just/pm.just` for management recipes |
 | Add a tool or package | `nix/packages.nix` and `.config/mise.toml` |
-| Change a check | `justfile` and `.github/workflows/checks.yml` |
-| Pull template changes | `copier update` |
+| Change a check | Edit its configuration under `.config/`, its recipe in `justfile`, or its CI invocation in `.github/workflows/checks.yml`, as applicable. |
+
+Run one unit test file with `bun test ./test/unit/parse-label.test.ts`.
 
 ### Management
 
-- `bd` holds tasks and issues in `.beads`. Pass multiple IDs to `just pm close` to close them together. Set `github.repository` in Beads to sync the closed issues to GitHub. The recipe uses `gh` to verify linked issues.
-- On a fresh clone, run `just pm bootstrap` to rebuild the issue database from `.beads/issues.jsonl`. Then run `just pm ready` to list ready issues.
-- SpecScore holds change specs in `docs/spec/`. Use `docs/` as the project root and write a change before work that alters tools, recipes or checks.
-- Before creating a Feature, set `project.org` and `project.repo` in `docs/specscore.yaml` to your GitHub owner and repository if Copier left them incomplete.
-- Run `just pm validate` before opening a pull request that changes the specs.
+On a fresh clone, run `just pm bootstrap` to rebuild the Beads issue database from `.beads/issues.jsonl`.
+Use `just pm ready` to list ready issues and `just pm changes` to list SpecScore Ideas.
+Run `just pm close <id>` to close and verify an issue. Pass multiple IDs to close them together.
 
-#### Update from OpenSpec
-
-After `copier update`, activate the updated toolchain. Copier adds the SpecScore starter files and preserves your existing `openspec/` files. Convert living requirements into SpecScore Features under `docs/spec/features/` and pending work into Ideas under `docs/spec/ideas/`. Use `specscore feature new --project docs` and `specscore idea new <slug> --project docs` to create the new documents.
-
-Run `just pm validate` to check the converted specs. Once they pass and you have committed or backed up the originals, remove `openspec/` and any old generated OpenSpec skills and commands. Run `just pm skills --harness claude` to install the new Claude skills in the checkout.
+Use `docs/` as the SpecScore project root. Write a change spec before altering tools, recipes, or checks.
+Create an Idea to explore a problem, proposed direction, and minimum scope. Create or update a Feature to record a subsystem's requirements. See the [specification guide](../docs/spec/README.md).
+Run `just pm validate` before opening a pull request that changes specs.
 
 ### Add a recipe
 
@@ -93,32 +104,43 @@ Management recipes live in `.config/just/pm.just`.
 
 ### Add a tool or package
 
-Add each tool to `nix/packages.nix` and pin it in `.config/mise.toml`. Never install tools globally.
-
-### Update from the template
-
-Run `copier update` to pull template changes. Hand edits to generated files conflict like any other change, so resolve them in the diff.
-If your previous template revision still declares setup tasks, review it first and pass `--trust` together with `--skip-tasks` for the one-time upgrade to a task-free revision.
-If devenv installed your old hook, remove its generated pre-commit hook before running `just hooks` again.
+Add each tool to `nix/packages.nix` and pin it in `.config/mise.toml`.
 
 ### Windows
 
-- Install tools with `mise install`. Pins live in `.config/mise.toml`, including PowerShell 7.
-- To install PowerShell 7 system-wide, run `winget install Microsoft.PowerShell`.
-- Run `mise exec -- just check` to run the checks and `mise exec -- just drift` to compare installed tools with the pins. Minor mismatches fail.
-- Command recipes use PowerShell on Windows and Bash elsewhere. Script recipes use Python through uv.
-- Windows checkouts turn into CRLF. Keep `.gitattributes` in place.
-- `just` on PowerShell cannot use `set positional-arguments`.
-- `mise` npm tools need mise 2026.11.3 or newer.
+Command recipes use PowerShell on Windows and Bash on Unix. Python script recipes run through uv.
+Keep the line endings set by `.gitattributes`. Text defaults to LF, with CRLF for `.bat`, `.cmd`, and `.ps1` files.
+
 ## TypeScript
 
-Run `bun install` before the checks. Use `just format` to apply the formatter and
-`just check` to run the fast checks. Use `just coverage` for the coverage gates,
-`just mutate` for mutation testing, and `just e2e` for the Playwright smoke test.
-Install Chromium for Playwright with `bunx --no-install playwright install chromium`.
-Run `just hooks` to install the prek hooks, including the Conventional Commits check.
-Commit the generated `bun.lock` to keep installs reproducible.
+Run `just ast-grep` to scan `src/` and test the rules in `.config/rules/`.
 
+- Access `fetch`, `JSON.parse`, `localStorage`, and `sessionStorage` only under `src/boundary/`. Inject network functions into callers, as the GitHub source does with its transport.
+- Return a neverthrow `ResultAsync` from exported asynchronous APIs. Wrap Promise-based work inside the implementation.
+- Use type annotations or narrowing in place of `as` type assertions. The rule allows `as const`.
+- Keep compiler and lint suppression directives out of source comments.
+
+Run `just depcruise` to check the dependency graph for `src/` and `test/`.
+Avoid cycles and imports from source into tests. Every source module except `src/index.ts` needs a dependent in source or tests. Use exported package subpaths that resolve.
+
+## Maintainer tasks
+
+### After rendering a new project
+
+Run `git init` in the rendered project, then `just pm init` to initialize Beads and set up or check SpecScore under `docs/`.
+Check that `project.org` and `project.repo` in `docs/specscore.yaml` match the GitHub owner and repository.
+
+### Update from the template
+
+Run `copier update` and review the diff. Resolve any conflicts with local edits.
+If a legacy devenv-generated pre-commit hook blocks `just hooks`, remove that generated hook before retrying. Preserve any custom hooks.
+For release notes, run `knope document-change` to create a change file.
+
+#### Update from OpenSpec
+
+After updating the template, activate its toolchain. Convert living requirements into Features under `docs/spec/features/` and pending proposals into Ideas under `docs/spec/ideas/`.
+Create the documents with `specscore feature new --project docs --title "Feature title"` and `specscore idea new <slug> --project docs`.
+Run `just pm validate`. After validation passes and the originals are committed or backed up, remove the old `openspec/` tree and its generated integrations.
 
 ## Licence
 
