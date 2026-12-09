@@ -104,7 +104,7 @@ Management recipes live in `.config/just/pm.just`.
 
 ### Add a tool or package
 
-Add each tool to `nix/packages.nix` and pin it in `.config/mise.toml`.
+Add each tool to `nix/packages.nix` and pin it in `.config/mise.toml`. Never install tools globally.
 
 ### Windows
 
