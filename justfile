@@ -232,7 +232,7 @@ knip:
 # Check the source and test dependency graph.
 [group("checks")]
 depcruise:
-    bunx --bun --no-install depcruise --config .config/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/.dependency-cruiser-reporter.mjs' src test
+    bunx --no-install depcruise --config .config/.dependency-cruiser.cjs --output-type 'plugin:file:///{{ replace(root, "\\", "/") }}/.config/.dependency-cruiser-reporter.mjs' src test
 
 # Scan the source tree and test the ast-grep rules.
 [group("checks")]

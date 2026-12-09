@@ -103,7 +103,7 @@ jobs:
 
   typescript:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -114,7 +114,13 @@ jobs:
       - name: Install Bun dependencies
         run: nix develop --command bun install --frozen-lockfile
       - name: Run the shared checks
-        run: nix develop --command just check
+        timeout-minutes: 15
+        run: >-
+          nix develop --command just
+          --shell timeout
+          --shell-arg=--verbose --shell-arg=--kill-after=5s --shell-arg=300s
+          --shell-arg=bash --shell-arg=-euo --shell-arg=pipefail --shell-arg=-c
+          check </dev/null
 
   windows:
     runs-on: windows-latest
@@ -135,7 +141,16 @@ jobs:
       - name: Print the tool versions
         run: just doctor
       - name: Bootstrap the issue database
-        run: just pm bootstrap
+        shell: pwsh
+        run: |
+          $credential = [Convert]::ToBase64String(
+            [Text.Encoding]::UTF8.GetBytes("x-access-token:$env:GITHUB_TOKEN")
+          )
+          Write-Output "::add-mask::$credential"
+          $env:GIT_CONFIG_COUNT = '1'
+          $env:GIT_CONFIG_KEY_0 = "http.${env:GITHUB_SERVER_URL}/.extraheader"
+          $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: basic $credential"
+          just pm bootstrap
       - name: List ready issues
         run: just pm ready
       - name: Install Bun dependencies

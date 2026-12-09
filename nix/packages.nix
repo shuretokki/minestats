@@ -21,6 +21,7 @@ pkgs:
   (pkgs.callPackage ./pkgs/specscore.nix { })
   pkgs.beads
   pkgs.bun
+  pkgs.coreutils
   pkgs.nodejs
   pkgs.semgrep
   pkgs.knope
