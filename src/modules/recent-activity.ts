@@ -15,7 +15,7 @@ const eventLabels = new Map<string, string>([
 
 function fractionalSeconds(at: string) {
   const [, fraction = ""] = at.split(".");
-  return fraction.replace(/0*Z$/u, "");
+  return fraction.replace(/0*(?:Z|[+-]\d{2}:\d{2})$/u, "");
 }
 
 export function createRecentActivityModule(source: GithubSources["activity"]) {

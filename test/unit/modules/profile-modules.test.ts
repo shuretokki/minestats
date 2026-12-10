@@ -68,6 +68,7 @@ test("preserves the profile name when GitHub supplies it", async () => {
 test("renders a network placeholder for a failed request", async () => {
   const { profile } = createGithubSources({
     login,
+    token: "fixture-pat",
     transport: () => Promise.resolve(new Response(null, { status: 503 })),
   });
 
