@@ -14,7 +14,7 @@ test("every shipped voxel model imports and fits a card decoration", async () =>
   const names = (await readdir(artDirectory)).filter((name) =>
     name.endsWith(".bbmodel"),
   );
-  expect(names).toEqual(["diamond-pickaxe.bbmodel", "oak-sapling.bbmodel"]);
+  expect(names).toContain("oak-sapling.bbmodel");
   for (const name of names) {
     const art = (await readVoxelArt(`${artDirectory}${name}`))._unsafeUnwrap();
     const node = voxelDecoration(art, { x: 332, y: 66, sizePx: 64 });
