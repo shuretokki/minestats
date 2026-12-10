@@ -1,6 +1,7 @@
 import { renderGlyphs } from "../glyphs/monocraft";
 import { svgElement } from "../svg/builder";
 import { generateTexture } from "../textures/blocks";
+import type { VoxelArt } from "../voxels/isometric";
 import type { worldPalette } from "./palette";
 
 const widthPx = 495;
@@ -37,6 +38,8 @@ const dividerHeightPx = 2;
 const tileTopPx = 24;
 const tileSizePx = 16;
 const textureCellsPerSide = 16;
+const isometricXScale = Math.sqrt(3);
+const artTransformDecimalPlaces = 6;
 const ellipsis = "...";
 
 interface TextSlot {
@@ -67,7 +70,7 @@ export function glyphLine(text: string, slot: TextSlot, fill: string) {
   return { label, node: svgElement("path", { d, fill }) };
 }
 
-interface TextureSlot {
+interface SquareSlot {
   readonly x: number;
   readonly y: number;
   readonly sizePx: number;
@@ -76,7 +79,7 @@ interface TextureSlot {
 export function textureTile(
   seed: string,
   style: ReturnType<typeof worldPalette>["texture"],
-  { x, y, sizePx }: TextureSlot,
+  { x, y, sizePx }: SquareSlot,
 ) {
   const scale = sizePx / textureCellsPerSide;
   return generateTexture(seed, style).map(({ paths }) =>
@@ -85,6 +88,23 @@ export function textureTile(
       { transform: `translate(${x} ${y}) scale(${scale})` },
       paths.map(({ d, fill }) => svgElement("path", { d, fill })),
     ),
+  );
+}
+
+export function voxelDecoration(
+  { width, height, paths }: VoxelArt,
+  { x, y, sizePx }: SquareSlot,
+) {
+  const scale = sizePx / Math.max(width * isometricXScale, height);
+  const scaleX = scale * isometricXScale;
+  const left = x + (sizePx - width * scaleX) / 2;
+  const top = y + (sizePx - height * scale) / 2;
+  const position = `${left.toFixed(artTransformDecimalPlaces)} ${top.toFixed(artTransformDecimalPlaces)}`;
+  const size = `${scaleX.toFixed(artTransformDecimalPlaces)} ${scale.toFixed(artTransformDecimalPlaces)}`;
+  return svgElement(
+    "g",
+    { transform: `translate(${position}) scale(${size})` },
+    paths.map(({ d, fill }) => svgElement("path", { d, fill })),
   );
 }
 

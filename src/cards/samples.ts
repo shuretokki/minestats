@@ -6,6 +6,7 @@ import type { createProfileModule } from "../modules/profile";
 import type { createRepoStatsModule } from "../modules/repo-stats";
 import { svgElement } from "../svg/builder";
 import type { SvgChild } from "../svg/builder";
+import type { VoxelArt } from "../voxels/isometric";
 import type { WorldState } from "../world";
 import {
   cardFrame,
@@ -13,6 +14,7 @@ import {
   glyphLine,
   textureTile,
   typeSizePx,
+  voxelDecoration,
 } from "./layout";
 import { worldPalette } from "./palette";
 
@@ -25,7 +27,11 @@ type Palette = ReturnType<typeof worldPalette>;
 type CardContent =
   | { readonly kind: "profile"; readonly content: Profile }
   | { readonly kind: "languages"; readonly content: Languages }
-  | { readonly kind: "repo-stats"; readonly content: RepoStats };
+  | {
+      readonly kind: "repo-stats";
+      readonly content: RepoStats;
+      readonly decoration?: VoxelArt;
+    };
 
 interface CardBody {
   readonly summary: string;
@@ -54,6 +60,7 @@ const wholePercent = 100;
 
 const metricBaselinePx = 106;
 const metricLabelBaselinePx = 130;
+const repoDecorationSizePx = 64;
 const topRepoHeadingBaselinePx = 153;
 const topRepoBaselinePx = 174;
 const displayCountMaxCharacters = 6;
@@ -83,7 +90,7 @@ function cardBody(
     case "languages":
       return ok(languagesBody(card.content, palette));
     case "repo-stats":
-      return ok(repoStatsBody(card.content, palette));
+      return ok(repoStatsBody(card.content, palette, card.decoration));
   }
 }
 
@@ -218,6 +225,7 @@ function formatCount(count: number) {
 function repoStatsBody(
   { repositoryCount, totalStars, topRepository }: RepoStats,
   palette: Palette,
+  decoration: VoxelArt | undefined,
 ) {
   const { insetPx, rightPx, contentWidthPx } = cardGrid;
   const { columnWidthPx, gutterPx } = cardGrid;
@@ -247,7 +255,18 @@ function repoStatsBody(
     };
   });
   const summary = metrics.map((metric) => metric.summary).join(", ");
-  const children = metrics.flatMap((metric) => metric.children);
+  const children: Array<SvgChild> = metrics.flatMap(
+    (metric) => metric.children,
+  );
+  if (decoration !== undefined) {
+    children.push(
+      voxelDecoration(decoration, {
+        x: rightPx - columnWidthPx,
+        y: cardGrid.bodyTopPx,
+        sizePx: repoDecorationSizePx,
+      }),
+    );
+  }
   if (topRepository === null) {
     const empty = glyphLine(
       "No top repository reported",
