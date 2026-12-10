@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { okAsync } from "neverthrow";
 import { createRecentActivityModule } from "../../../src/modules/recent-activity";
 import { createGithubSources } from "../../../src/sources/github";
+import restActivityOffsets from "../../fixtures/github/rest-activity-offsets.json";
 import restActivity from "../../fixtures/github/rest-activity.json";
 
 const login = "octocat-test";
@@ -21,6 +22,39 @@ test("renders recent activity from the public GitHub fixture without a token", a
   expect(await createRecentActivityModule(activity).render()).toEqual({
     kind: "content",
     content: [{ id: "1", kind: "Push", repository, at: fixtureTime }],
+  });
+});
+
+test("orders mixed timestamp offsets by instant and skips undated events", async () => {
+  const { activity } = createGithubSources({
+    login,
+    transport: () => Promise.resolve(Response.json(restActivityOffsets)),
+  });
+
+  expect(await createRecentActivityModule(activity).render()).toEqual({
+    kind: "content",
+    content: [
+      {
+        id: "3",
+        kind: "Push",
+        repository,
+        at: "2026-01-04T07:00:00.000100-05:00",
+      },
+      {
+        id: "4",
+        kind: "Push",
+        repository,
+        at: "2026-01-04T14:00:00.00009+02:00",
+      },
+      { id: "1", kind: "Push", repository, at: fixtureTime },
+      {
+        id: "0",
+        kind: "Push",
+        repository,
+        at: "2026-01-04T14:00:00.000+02:00",
+      },
+      { id: "2", kind: "Push", repository, at: "2026-01-05T00:30:00+13:00" },
+    ],
   });
 });
 

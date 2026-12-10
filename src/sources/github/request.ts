@@ -57,6 +57,12 @@ export function hasRateLimitHeaders({ headers }: Response): boolean {
   );
 }
 
+export function isSecondaryRateLimitMessage(message: unknown): boolean {
+  return (
+    typeof message === "string" && /\bsecondary rate limit\b/iu.test(message)
+  );
+}
+
 export function httpFailure(
   response: Response,
   authenticated: boolean,

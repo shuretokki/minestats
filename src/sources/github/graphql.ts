@@ -5,6 +5,7 @@ import type { SourceUnavailableReason } from "../../core/source";
 import {
   hasRateLimitHeaders,
   httpFailure,
+  isSecondaryRateLimitMessage,
   parse,
   readJson,
   request,
@@ -105,6 +106,7 @@ const envelope = z.object({
     .object({ user: z.unknown(), calendarUser: z.unknown().optional() })
     .nullish(),
   errors: z.array(graphqlError).optional(),
+  message: z.unknown().optional(),
 });
 
 type GraphqlResponse = z.infer<typeof envelope>;
@@ -118,11 +120,17 @@ function isRateLimited(error: GraphqlError): boolean {
   return errorType(error) === "RATE_LIMITED";
 }
 
+function isSecondaryRateLimited({ message, errors }: GraphqlResponse): boolean {
+  return (
+    isSecondaryRateLimitMessage(message) ||
+    errors?.some((error) => isSecondaryRateLimitMessage(error.message)) === true
+  );
+}
+
 function graphqlFailure(
   response: Response,
-  authenticated: boolean,
 ): ResultAsync<never, SourceUnavailableReason> {
-  const reason = httpFailure(response, authenticated);
+  const reason = httpFailure(response, true);
   if (
     (response.status !== 403 && response.status !== 429) ||
     reason === "rate-limit"
@@ -132,35 +140,26 @@ function graphqlFailure(
 
   return readJson(response, envelope)
     .map((body): SourceUnavailableReason =>
-      body.errors?.some(isRateLimited) === true ? "rate-limit" : reason,
+      body.errors?.some(isRateLimited) === true ||
+      (response.status === 403 && isSecondaryRateLimited(body))
+        ? "rate-limit"
+        : reason,
     )
     .orElse(() => ok(reason))
     .andThen((failure) => err(failure));
 }
 
-function isAuthenticationError(error: GraphqlError): boolean {
-  const type = errorType(error);
-  return (
-    type === "FORBIDDEN" ||
-    type === "UNAUTHORIZED" ||
-    type === "INSUFFICIENT_SCOPES"
-  );
-}
-
 function validateErrors(
   body: GraphqlResponse,
   response: Response,
-  authenticated: boolean,
 ): Result<GraphqlResponse, SourceUnavailableReason> {
   const errors = body.errors ?? [];
   if (
     errors.some(isRateLimited) ||
+    (response.status === 200 && isSecondaryRateLimited(body)) ||
     (errors.length > 0 && hasRateLimitHeaders(response))
   ) {
     return err("rate-limit");
-  }
-  if (!authenticated && errors.some(isAuthenticationError)) {
-    return err("missing-token");
   }
   if (
     errors.some((error) => error.path === undefined || error.path.length === 0)
@@ -174,7 +173,10 @@ export function loadGraphql(
   options: GithubOptions,
 ): ResultAsync<GraphqlResponse, SourceUnavailableReason> {
   const { login, token, workflowToken } = options;
-  const authenticated = token !== undefined || workflowToken !== undefined;
+  if (token === undefined && workflowToken === undefined) {
+    return errAsync("missing-token");
+  }
+
   const query = `query Minestats($login: String!) {
     ${profileQuery}
     ${token === undefined ? "" : calendarQuery}
@@ -186,11 +188,11 @@ export function loadGraphql(
     body: JSON.stringify({ query, variables: { login } }),
   }).andThen((response) => {
     if (!response.ok) {
-      return graphqlFailure(response, authenticated);
+      return graphqlFailure(response);
     }
 
     return readJson(response, envelope).andThen((body) =>
-      validateErrors(body, response, authenticated),
+      validateErrors(body, response),
     );
   });
 }

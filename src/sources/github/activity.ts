@@ -1,8 +1,13 @@
-import { errAsync, fromThrowable } from "neverthrow";
+import { err, errAsync, fromThrowable, ok } from "neverthrow";
 import type { ResultAsync } from "neverthrow";
 import { z } from "zod";
 import type { SourceUnavailableReason } from "../../core/source";
-import { httpFailure, readJson, request } from "./request";
+import {
+  httpFailure,
+  isSecondaryRateLimitMessage,
+  readJson,
+  request,
+} from "./request";
 import type { GithubOptions } from "./request";
 
 const activity = z.array(
@@ -10,9 +15,11 @@ const activity = z.array(
     id: z.string(),
     type: z.string().nullable(),
     repo: z.object({ name: z.string() }),
-    created_at: z.iso.datetime().nullable(),
+    created_at: z.iso.datetime({ offset: true }).nullable(),
   }),
 );
+
+const errorBody = z.object({ message: z.string() });
 
 export type GithubActivity = z.infer<typeof activity>;
 
@@ -41,10 +48,23 @@ export function loadActivity(
       ),
     )
     .andThen((response) => {
-      if (!response.ok) {
-        return errAsync(httpFailure(response, authenticated));
+      if (response.ok) {
+        return readJson(response, activity);
       }
 
-      return readJson(response, activity);
+      const reason = httpFailure(response, authenticated);
+      if (
+        (response.status !== 403 && response.status !== 429) ||
+        reason === "rate-limit"
+      ) {
+        return errAsync(reason);
+      }
+
+      return readJson(response, errorBody)
+        .map(({ message }): SourceUnavailableReason =>
+          isSecondaryRateLimitMessage(message) ? "rate-limit" : reason,
+        )
+        .orElse(() => ok(reason))
+        .andThen((failure) => err(failure));
     });
 }
