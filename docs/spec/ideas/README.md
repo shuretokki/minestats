@@ -11,6 +11,7 @@ Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager t
 | Idea | Status | Date | Owner | Promotes To |
 |------|--------|------|-------|-------------|
 | [render-cli](render-cli.md) | Approved | 2026-12-10 | shuretokki | — |
+| [github-action](github-action.md) | Approved | 2026-12-10 | shuretokki | — |
 
 ## Open Questions
 
