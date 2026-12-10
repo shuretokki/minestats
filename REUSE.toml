@@ -68,6 +68,8 @@ path = [
   "docs/specscore.yaml",
   "docs/spec/**",
   "docs/github-source.md",
+  "docs/render-cli.md",
+  "docs/render.example.json",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "Tri R. Utomo"

@@ -1,47 +1,19 @@
-import { okAsync } from "neverthrow";
+import type { composeCard } from "../../../src/cards/samples";
+import {
+  previewDates,
+  previewSources,
+} from "../../../src/cli/preview-fixtures";
 import { createLanguagesModule } from "../../../src/modules/languages";
 import { createProfileModule } from "../../../src/modules/profile";
 import { createRepoStatsModule } from "../../../src/modules/repo-stats";
-import graphqlSuccess from "../../fixtures/github/graphql-success.json";
 
-const user = graphqlSuccess.data.user;
-const profile = { load: () => okAsync({ ...user, name: "Octocat" }) };
+interface Sample {
+  date: string;
+  card: Parameters<typeof composeCard>[0];
+}
 
-const repositories = {
-  load: () =>
-    okAsync({
-      totalCount: 3,
-      nodes: [
-        {
-          name: "sample",
-          url: `${user.url}/sample`,
-          stargazerCount: 7,
-          languages: {
-            edges: [
-              { size: 480, node: { name: "TypeScript", color: "#3178c6" } },
-              { size: 300, node: { name: "Rust", color: "#dea584" } },
-              { size: 212, node: { name: "Go", color: null } },
-              { size: 8, node: { name: "Shell", color: null } },
-            ],
-          },
-        },
-        {
-          name: "notes",
-          url: `${user.url}/notes`,
-          stargazerCount: 3,
-          languages: null,
-        },
-        {
-          name: "examples",
-          url: `${user.url}/examples`,
-          stargazerCount: 2,
-          languages: null,
-        },
-      ],
-    }),
-};
-
-export async function sampleCards() {
+export async function sampleCards(): Promise<Array<Sample>> {
+  const { profile, repositories } = previewSources;
   const [identity, languages, stats] = await Promise.all([
     createProfileModule(profile).render(),
     createLanguagesModule(repositories).render(),
@@ -57,16 +29,16 @@ export async function sampleCards() {
 
   return [
     {
-      date: "2026-07-12T12:00:00Z",
+      date: previewDates.profile,
       card: { kind: "profile", content: identity.content },
     },
     {
-      date: "2026-09-12T19:00:00Z",
+      date: previewDates.languages,
       card: { kind: "languages", content: languages.content },
     },
     {
-      date: "2026-12-12T21:00:00Z",
+      date: previewDates["repo-stats"],
       card: { kind: "repo-stats", content: stats.content },
     },
-  ] as const;
+  ];
 }
