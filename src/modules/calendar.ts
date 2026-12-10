@@ -1,6 +1,10 @@
 import { createModule } from "../core/module";
 import type { GithubSources } from "./github-sources";
 
+const inactiveLevel = 0;
+const lowestActiveLevel = 1;
+const lowerQuartileLevel = 2;
+const medianLevel = 3;
 const maxLevel = 4;
 const lowerQuartile = 0.25;
 const median = 0.5;
@@ -25,18 +29,18 @@ export function createCalendarModule(source: GithubSources["calendar"]) {
 
     function levelFor(count: number) {
       if (count === 0) {
-        return 0;
+        return inactiveLevel;
       }
       if (count >= p75) {
         return maxLevel;
       }
       if (count >= p50) {
-        return 3;
+        return medianLevel;
       }
       if (count >= p25) {
-        return 2;
+        return lowerQuartileLevel;
       }
-      return 1;
+      return lowestActiveLevel;
     }
 
     return weeks.map(({ contributionDays }) =>
