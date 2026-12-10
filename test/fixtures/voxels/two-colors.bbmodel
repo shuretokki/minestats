@@ -1,0 +1,7 @@
+{
+  "meta": { "format_version": "5.0", "model_format": "free" },
+  "elements": [
+    { "type": "cube", "name": "back_rgb_669955", "from": [0, 0, 0], "to": [1, 1, 1] },
+    { "type": "cube", "name": "front_rgb_995566", "from": [1, 1, 0], "to": [2, 2, 1] }
+  ]
+}

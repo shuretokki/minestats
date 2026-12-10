@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { fileURLToPath } from "node:url";
+import { readVoxelArt } from "../../../src/boundary/read-voxel-art";
 import { cardAttributes } from "../../../src/cards/layout";
 import { worldPalette } from "../../../src/cards/palette";
 import { composeCard } from "../../../src/cards/samples";
@@ -79,6 +81,39 @@ async function regenerate() {
 
 test("regenerates byte-identical output from a fresh load of each fixture", async () => {
   expect(await regenerate()).toEqual(await regenerate());
+});
+
+test("renders fixture art in the third repo-stats column with repeatable bytes", async () => {
+  const sample = (await sampleCards()).find(
+    ({ card }) => card.kind === "repo-stats",
+  );
+  if (sample?.card.kind !== "repo-stats") {
+    throw new Error("Missing repo-stats fixture");
+  }
+  const { card, date } = sample;
+  const state = worldState(new Date(date));
+  const path = fileURLToPath(
+    new URL("../../fixtures/voxels/two-colors.bbmodel", import.meta.url),
+  );
+  const first = (await readVoxelArt(path))._unsafeUnwrap();
+  const second = (await readVoxelArt(path))._unsafeUnwrap();
+  const svg = render({ ...card, decoration: first }, state);
+  const undecorated = render(card, state);
+  const elements = /<[a-z][a-z0-9]*/giu;
+  const elementCount = [...svg.matchAll(elements)].length;
+  const existingElements = [...undecorated.matchAll(elements)].length;
+  const bytes = encoder.encode(svg);
+
+  expect(svg).toContain('transform="translate(332.000000 ');
+  expect(svg).toContain('fill="#995566"');
+  expect(svg).not.toMatch(/<image\b|\bhref=|https:|data:/u);
+  expect(elementCount - existingElements).toBe(first.paths.length + 1);
+  expect(elementCount - existingElements).toBeLessThanOrEqual(25);
+  expect(elementCount).toBeLessThanOrEqual(MAX_CARD_SVG_ELEMENTS);
+  expect(bytes.byteLength).toBeLessThanOrEqual(MAX_CARD_SVG_BYTES);
+  expect(bytes).toEqual(
+    encoder.encode(render({ ...card, decoration: second }, state)),
+  );
 });
 
 test("bounds long profile strings, language lists, and repository names and counts", () => {

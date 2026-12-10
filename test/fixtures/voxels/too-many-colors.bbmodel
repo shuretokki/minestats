@@ -1,0 +1,14 @@
+{
+  "meta": { "format_version": "5.0", "model_format": "free" },
+  "elements": [
+    { "type": "cube", "name": "a_rgb_994444", "from": [0, 0, 0], "to": [1, 1, 1] },
+    { "type": "cube", "name": "b_rgb_995444", "from": [1, 0, 0], "to": [2, 1, 1] },
+    { "type": "cube", "name": "c_rgb_996444", "from": [2, 0, 0], "to": [3, 1, 1] },
+    { "type": "cube", "name": "d_rgb_997444", "from": [3, 0, 0], "to": [4, 1, 1] },
+    { "type": "cube", "name": "e_rgb_998444", "from": [4, 0, 0], "to": [5, 1, 1] },
+    { "type": "cube", "name": "f_rgb_999444", "from": [5, 0, 0], "to": [6, 1, 1] },
+    { "type": "cube", "name": "g_rgb_99a444", "from": [6, 0, 0], "to": [7, 1, 1] },
+    { "type": "cube", "name": "h_rgb_99b444", "from": [7, 0, 0], "to": [8, 1, 1] },
+    { "type": "cube", "name": "i_rgb_99c444", "from": [8, 0, 0], "to": [9, 1, 1] }
+  ]
+}

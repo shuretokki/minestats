@@ -1,0 +1,26 @@
+{
+  "meta": { "format_version": "5.0", "model_format": "free", "box_uv": false },
+  "resolution": { "width": 16, "height": 16 },
+  "elements": [
+    {
+      "type": "cube",
+      "name": "moss_rgb_669955",
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "from": [0, 0, 0],
+      "to": [1, 1, 1],
+      "origin": [0, 0, 0],
+      "color": 6,
+      "faces": {
+        "up": { "uv": [0, 0, 1, 1] },
+        "east": { "uv": [0, 0, 1, 1] },
+        "south": { "uv": [0, 0, 1, 1] },
+        "down": { "uv": [0, 0, 1, 1] },
+        "west": { "uv": [0, 0, 1, 1] },
+        "north": { "uv": [0, 0, 1, 1] }
+      }
+    }
+  ],
+  "groups": [],
+  "outliner": ["00000000-0000-4000-8000-000000000001"],
+  "textures": []
+}
