@@ -20,7 +20,7 @@ test("renders calendar modules from the GitHub GraphQL fixture", async () => {
 
   expect(await createCalendarModule(calendar).render()).toEqual({
     kind: "content",
-    content: [[{ date: fixtureDate, count: 2, level: 2 }]],
+    content: [[{ date: fixtureDate, count: 2, level: 4 }]],
   });
   expect(await createStreakModule(calendar, fixtureDate).render()).toEqual({
     kind: "content",
@@ -95,14 +95,99 @@ function calendarSource(totalContributions: number, ...weeks: Array<Week>) {
   };
 }
 
-test("preserves week boundaries and caps calendar levels", async () => {
-  const source = calendarSource(8, [["2026-01-03", 0]], [[fixtureDate, 8]]);
+test("assigns level zero to every day without contributions", async () => {
+  const source = calendarSource(0, [["2026-01-03", 0]], [[fixtureDate, 0]]);
 
   expect(await createCalendarModule(source).render()).toEqual({
     kind: "content",
     content: [
       [{ date: "2026-01-03", count: 0, level: 0 }],
-      [{ date: fixtureDate, count: 8, level: 4 }],
+      [{ date: fixtureDate, count: 0, level: 0 }],
+    ],
+  });
+});
+
+test.each([1, 8])(
+  "assigns level four to a lone day with count %i",
+  async (count) => {
+    const source = calendarSource(
+      count,
+      [["2026-01-03", 0]],
+      [[fixtureDate, count]],
+    );
+
+    expect(await createCalendarModule(source).render()).toEqual({
+      kind: "content",
+      content: [
+        [{ date: "2026-01-03", count: 0, level: 0 }],
+        [{ date: fixtureDate, count, level: 4 }],
+      ],
+    });
+  },
+);
+
+test("assigns level four to every active day when counts are uniform", async () => {
+  const source = calendarSource(
+    6,
+    [["2026-01-03", 2]],
+    [
+      [fixtureDate, 2],
+      ["2026-01-05", 0],
+      ["2026-01-06", 2],
+    ],
+  );
+
+  expect(await createCalendarModule(source).render()).toEqual({
+    kind: "content",
+    content: [
+      [{ date: "2026-01-03", count: 2, level: 4 }],
+      [
+        { date: fixtureDate, count: 2, level: 4 },
+        { date: "2026-01-05", count: 0, level: 0 },
+        { date: "2026-01-06", count: 2, level: 4 },
+      ],
+    ],
+  });
+});
+
+test("uses the full range for quartile cutoffs and preserves week and day order", async () => {
+  const source = calendarSource(
+    116,
+    [["2026-01-11", 0]],
+    [
+      ["2026-01-01", 80],
+      ["2026-01-03", 5],
+      ["2026-01-02", 2],
+    ],
+    [
+      [fixtureDate, 7],
+      ["2026-01-05", 0],
+      ["2026-01-06", 1],
+      ["2026-01-07", 4],
+      ["2026-01-08", 8],
+      ["2026-01-09", 6],
+      ["2026-01-10", 3],
+    ],
+  );
+
+  expect(await createCalendarModule(source).render()).toEqual({
+    kind: "content",
+    content: [
+      [{ date: "2026-01-11", count: 0, level: 0 }],
+      [
+        { date: "2026-01-01", count: 80, level: 4 },
+        { date: "2026-01-03", count: 5, level: 3 },
+        { date: "2026-01-02", count: 2, level: 1 },
+      ],
+      [
+        { date: fixtureDate, count: 7, level: 4 },
+        { date: "2026-01-05", count: 0, level: 0 },
+        { date: "2026-01-06", count: 1, level: 1 },
+        { date: "2026-01-07", count: 4, level: 2 },
+        { date: "2026-01-08", count: 8, level: 4 },
+        { date: "2026-01-09", count: 6, level: 3 },
+        { date: "2026-01-10", count: 3, level: 2 },
+      ],
     ],
   });
 });
