@@ -55,6 +55,7 @@ test("uses an explicit config before the default", async () => {
   expect(await readdir(join(cwd, "dist/cards"))).toEqual(["profile.svg"]);
   const request = transport.mock.calls[0]?.[1];
   expect(request?.body).toContain('"login":"explicit-login"');
+  expect(request?.body).toContain("contributionsCollection");
   expect(new Headers(request?.headers).get("Authorization")).toBe(
     "Bearer fixture-pat",
   );
@@ -68,7 +69,8 @@ test("uses the default config with a workflow token", async () => {
     "repo-stats",
   ]);
   const transport = transportReturning(Response.json(graphqlSuccess));
-  const context = { cwd, env: workflowEnv, transport };
+  const env = { ...workflowEnv, MINESTATS_GITHUB_TOKEN: "" };
+  const context = { cwd, env, transport };
   const result = await runRenderCommand([], context);
 
   expect(result.isOk()).toBe(true);

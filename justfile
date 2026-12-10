@@ -63,7 +63,7 @@ actionlint:
 # Audit workflows for insecure patterns.
 [group("checks")]
 zizmor:
-    {{ require("zizmor") }} .github/workflows
+    {{ require("zizmor") }} .github/workflows action.yml
 
 # Verify that every action is pinned to a commit SHA.
 [group("checks")]

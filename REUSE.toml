@@ -28,6 +28,8 @@ SPDX-License-Identifier = "MIT"
 path = [
   "AGENTS.md",
   "README.md",
+  "action.yml",
+  "action/publish.sh",
   ".envrc",
   ".editorconfig",
   ".config/prek.yaml",
